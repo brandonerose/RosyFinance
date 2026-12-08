@@ -2,12 +2,14 @@ BLANK_INCOMES <- data.frame(
   name = character(0),
   gross = integer(0),
   take_home = integer(0),
+  person = character(0),
   pre_tax_deductions = integer(0)
 )
 BLANK_EXPENSES <- data.frame(
   name = character(0),
   category = character(0),
   amount = integer(0),
+  person = character(0),
   type = character(0),
   due_month = integer(0),
   due_day = integer(0)
@@ -16,17 +18,22 @@ BLANK_ASSETS <- data.frame(
   name = character(0),
   category = character(0),
   value = integer(0),
+  person = character(0),
   growth = numeric(0),
   contribution = integer(0),
   employer_contribution = integer(0),
   contribution_tax_type = character(0),
-  income_link = character(0)
+  income_link = character(0),
+  debt_link = character(0)
 )
 BLANK_DEBTS <- data.frame(
   name = character(0),
+  category = character(0),
   value = integer(0),
   interest_rate = numeric(0),
-  payment = integer(0)
+  payment = integer(0),
+  person = character(0),
+  limit = integer(0)
 )
 BLANK_YEARS <- data.frame(
   name = character(0),
@@ -35,11 +42,16 @@ BLANK_YEARS <- data.frame(
   assets = integer(0),
   debts = integer(0)
 )
+BLANK_PERSONS <- data.frame(
+  name = character(0),
+  birth_date = as.Date(NULL)
+)
 BLANK_FINANCES <- list(
   incomes = BLANK_INCOMES,
   expenses = BLANK_EXPENSES,
   assets = BLANK_ASSETS,
   debts = BLANK_DEBTS,
+  persons = BLANK_PERSONS,
   years = BLANK_YEARS
 )
 #' @title load_finances
@@ -90,6 +102,7 @@ FinancialData <- R6::R6Class(
     add_income = function(name,
                           gross,
                           take_home,
+                          person = NA,
                           pre_tax_deductions = 0) {
       # asserts
       assert_character(name)
@@ -104,6 +117,7 @@ FinancialData <- R6::R6Class(
               name = name,
               gross = gross,
               take_home = take_home,
+              person = person,
               pre_tax_deductions = pre_tax_deductions
             )
           )
@@ -121,6 +135,7 @@ FinancialData <- R6::R6Class(
     add_expense = function(name,
                            category,
                            amount,
+                           person = NA,
                            type = "monthly",
                            due_month = NA,
                            due_day = 1) {
@@ -138,6 +153,7 @@ FinancialData <- R6::R6Class(
               name = name,
               category = category,
               amount = amount,
+              person = person,
               type = type,
               due_month = due_month,
               due_day = due_day
@@ -157,11 +173,13 @@ FinancialData <- R6::R6Class(
     add_asset = function(name,
                          category,
                          value,
+                         person = NA,
                          growth = 0,
                          contribution = 0,
                          employer_contribution = 0,
                          contribution_tax_type = "Post",
-                         income_link = NA) {
+                         income_link = NA,
+                         debt_link = NA) {
       # asserts
       assert_character(name)
       # data
@@ -175,11 +193,13 @@ FinancialData <- R6::R6Class(
               name = name,
               category = category,
               value = value,
+              person = person,
               growth = growth,
               contribution = contribution,
               employer_contribution = employer_contribution,
               contribution_tax_type = contribution_tax_type,
-              income_link = income_link
+              income_link = income_link,
+              debt_link = debt_link
             )
           )
         )
@@ -194,7 +214,13 @@ FinancialData <- R6::R6Class(
       private$project$data <- transform_data(private$project$data)
       invisible(self)
     },
-    add_debt = function(name, value, interest_rate, payment) {
+    add_debt = function(name,
+                        category,
+                        value,
+                        interest_rate,
+                        payment,
+                        person = NA,
+                        limit = NA) {
       # asserts
       assert_character(name)
       # data
@@ -206,9 +232,12 @@ FinancialData <- R6::R6Class(
           entry = transform_data_debts(
             data.frame(
               name = name,
+              category = category,
               value = value,
               interest_rate = interest_rate,
-              payment = payment
+              payment = payment,
+              person = person,
+              limit = limit
             )
           )
         )
@@ -220,6 +249,61 @@ FinancialData <- R6::R6Class(
       debts <- private$project$data$debts
       debts <- debts[which(debts$name != name), ]
       private$project$data$debts <- debts
+      private$project$data <- transform_data(private$project$data)
+      invisible(self)
+    },
+    add_person = function(name, birth_date) {
+      # asserts
+      assert_character(name)
+      # assert_date(birth_date)
+      # data
+      private$project$data <-
+        private$project$data |>
+        update_entry(
+          table_name = "persons",
+          entry_name = name,
+          entry = transform_data_persons(
+            data.frame(
+              name = name,
+              birth_date = birth_date
+            )
+          )
+        )
+      # add
+      private$project$data <- transform_data(private$project$data)
+      invisible(self)
+    },
+    remove_person = function(name = NULL) {
+      persons <- private$project$data$persons
+      persons <- persons[which(persons$name != name), ]
+      private$project$data$persons <- persons
+      private$project$data <- transform_data(private$project$data)
+      invisible(self)
+    },
+    add_years = function(names = this_year()) {
+      # asserts
+      assert_character(names)
+      # assert_date(birth_date)
+      # data
+      for (name in names){
+        private$project$data <-
+          private$project$data |>
+          update_entry(
+            table_name = "years",
+            entry_name = name,
+            entry = transform_data_years(
+              data.frame(name = name)
+            )
+          )
+      }
+      # add
+      private$project$data <- transform_data(private$project$data)
+      invisible(self)
+    },
+    remove_years = function(name = NULL) {
+      years <- private$project$data$years
+      years <- years[which(years$name != name), ]
+      private$project$data$years <- years
       private$project$data <- transform_data(private$project$data)
       invisible(self)
     },
@@ -659,6 +743,10 @@ FinancialData <- R6::R6Class(
   ),
   private = list(project = list(data = NULL))
 )
+this_year <- function(){
+  x <- as.character(Sys.Date()) |> strsplit("-") |> unlist()
+  x[[1]]
+}
 get_debt_expenses <- function(data_list) {
   debts <- data_list$debts
   expenses <- data_list$expenses
@@ -785,6 +873,21 @@ transform_data_debts <- function(debts) {
     debts
   })
 }
+transform_data_persons <- function(persons) {
+  if (!is_something(persons)) {
+    return(persons)
+  }
+  # debts assert
+  suppressWarnings({
+    persons$name <- as.character(persons$name)
+    persons$birth_date <- as.Date(persons$birth_date)
+    persons$age_today <- persons$birth_date |> lapply(function(birth_date) {
+      age(birth_date)
+    }) |> unlist() |> as.integer()
+    persons <- persons[order(persons$birth_date, decreasing = TRUE), ]
+    persons
+  })
+}
 transform_data_years <- function(years) {
   if (!is_something(years)) {
     return(years)
@@ -792,10 +895,10 @@ transform_data_years <- function(years) {
   # years assert
   suppressWarnings({
     years$name <- as.character(years$name)
-    years$incomes <- as.integer(years$incomes)
-    years$expenses <- as.integer(years$expenses)
-    years$assets <- as.integer(years$assets)
-    years$debts <- as.integer(years$debts)
+    years$incomes <- as.integer(NA)
+    years$expenses <- as.integer(NA)
+    years$assets <- as.integer(NA)
+    years$debts <- as.integer(NA)
     years$networth <- years$assets - years$debts
     years$left_over <- years$incomes - years$expenses
     years
@@ -827,7 +930,8 @@ transform_data <- function(data_list) {
     data_list$incomes$pre_tax_contributions
   data_list$incomes$estimated_tax <- data_list$incomes$taxable_income -
     data_list$incomes$take_home
-  data_list$years <- transform_data_debts(data_list$years)
+  data_list$persons <- transform_data_persons(data_list$persons)
+  data_list$years <- transform_data_years(data_list$years)
   data_list
 }
 untransform_data <- function(data_list) {
@@ -846,13 +950,33 @@ all_character_cols_list <- function (list) {
 load_sample_finances <- function() {
   x <- FinancialData$new()
   # income
-  x$add_income("Income 1", 82000, 60000, 5000)
-  x$add_income("Income 2", 80000, 58000, 5000)
+  x$add_income(
+    name = "Income 1",
+    gross = 82000,
+    take_home = 60000,
+    person = NA,
+    pre_tax_deductions = 5000
+  )
+  x$add_income(
+    name = "Income 2",
+    gross = 80000,
+    take_home = 58000,
+    person = NA,
+    pre_tax_deductions = 5000
+  )
   # expenses
-  x$add_expense("Rent", "Housing", 2000)
-  x$add_expense("Gym", "Health", 65)
-  x$add_expense("Pet Insurance", "Health", 80)
-  x$add_expense("Spotify", "Media", 17)
+  x$add_expense(name = "Rent",
+                category = "Housing",
+                amount = 2000)
+  x$add_expense(name = "Gym",
+                category = "Health",
+                amount = 65)
+  x$add_expense(name = "Pet Insurance",
+                category = "Health",
+                amount = 80)
+  x$add_expense(name = "Spotify",
+                category = "Media",
+                amount = 17)
   # assets
   x$add_asset(
     name = "Checking",
@@ -916,7 +1040,8 @@ load_sample_finances <- function() {
     name = "Primary House",
     category = "Property",
     value = 400000,
-    growth = 0.04
+    growth = 0.04,
+    debt_link = "Mortgage"
   )
   x$add_asset(
     name = "Life Insurance Cash Value",
@@ -926,9 +1051,49 @@ load_sample_finances <- function() {
     contribution = 276
   )
   # debts
-  x$add_debt("Federal Student Loan 1", 350000, 0.056, 442)
-  x$add_debt("Federal Student Loan 2", 135000, 0.065, 360)
-  x$add_debt("Private Student Loan 2", 130000, 0.046, 1090)
-  x$add_debt("Mortgage", 350000, 0.07, 3322)
+  x$add_debt(
+    name = "Federal Student Loan 1",
+    category = "Student Loan",
+    value = 350000,
+    interest_rate = 0.056,
+    payment = 442,
+    person = "Brandon"
+  )
+  x$add_debt(
+    name = "Federal Student Loan 2",
+    category = "Student Loan",
+    value = 135000,
+    interest_rate = 0.065,
+    payment = 360,
+    person = "Katie"
+  )
+  x$add_debt(
+    name = "Private Student Loan 2",
+    category = "Student Loan",
+    value = 130000,
+    interest_rate = 0.046,
+    payment = 1090,
+    person = "Brandon"
+  )
+  x$add_debt(
+    name = "Mortgage",
+    category = "Mortgage",
+    value = 350000,
+    interest_rate = 0.07,
+    payment = 3322
+  )
+  x$add_debt(
+    name = "AmEx",
+    category = "Credit Card",
+    value = 5000,
+    interest_rate = 0.27,
+    payment = 0,
+    limit = 26000
+  )
+  # person
+  x$add_person("Brandon","1993-11-01")
+  x$add_person("Katie","1995-11-01")
+  # years
+  x$add_years()
   x
 }
