@@ -852,6 +852,7 @@ transform_data_debts <- function(debts) {
   suppressWarnings({
     debts$name <- as.character(debts$name)
     debts$value <- as.integer(debts$value)
+    debts$limit <- as.integer(debts$limit)
     debts$interest_rate <- as.numeric(debts$interest_rate)
     debts$payment <- as.integer(debts$payment)
     debts$yearly_payment <- as.integer(debts$payment * 12)
@@ -880,7 +881,7 @@ transform_data_persons <- function(persons) {
   # debts assert
   suppressWarnings({
     persons$name <- as.character(persons$name)
-    persons$birth_date <- as.Date(persons$birth_date)
+    persons$birth_date <- persons$birth_date |> openxlsx2::convert_date() |> as.Date()
     persons$age_today <- persons$birth_date |> lapply(function(birth_date) {
       age(birth_date)
     }) |> unlist() |> as.integer()

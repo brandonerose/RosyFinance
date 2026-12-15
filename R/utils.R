@@ -1,4 +1,10 @@
 years_to_payoff <- function(debt, rate, yearly_payment) {
+  if (is.na(debt)||is.na(rate)||is.na(yearly_payment)){
+    return(NA)
+  }
+  # if (debt == 0 || is.na(rate)||is.na(yearly_payment)){
+  #   return(NA)
+  # }
   if (yearly_payment <= rate * debt) {
     return(Inf)  # never pays off
   }

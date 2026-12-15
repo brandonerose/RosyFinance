@@ -40,6 +40,11 @@ app_ui <- function(request) {
           tabName = "debts",
           icon = shiny::icon("chart-bar")
         ),
+        menuItem(
+          text = "Persons",
+          tabName = "persons",
+          icon = shiny::icon("chart-bar")
+        ),
         actionButton("reset", "Reset/Example"),
         actionButton("remove_all", "Remove All"),
         fileInput(
@@ -104,14 +109,14 @@ app_ui <- function(request) {
             width = 12L,
             fluidRow(
               column(
-                width = 3,
+                width = 4,
                 textInput(
                   inputId = "income_name",
                   label = "Income Name"
                 )
               ),
               column(
-                width = 3,
+                width = 4,
                 numericInput(
                   inputId = "income_gross",
                   label = "Gross",
@@ -122,7 +127,7 @@ app_ui <- function(request) {
                 )
               ),
               column(
-                width = 3,
+                width = 4,
                 numericInput(
                   inputId = "income_take_home",
                   label = "Take Home",
@@ -131,9 +136,18 @@ app_ui <- function(request) {
                   max = NA,
                   step = 1000
                 )
+              )
+            ),
+            fluidRow(
+              column(
+                width = 6,
+                textInput(
+                  inputId = "income_person",
+                  label = "Income Person"
+                )
               ),
               column(
-                width = 3,
+                width = 6,
                 numericInput(
                   inputId = "income_pre_tax_deductions",
                   label = "Pre-tax Deductions",
@@ -182,8 +196,12 @@ app_ui <- function(request) {
           tabName = "debts",
           box(
             title = h1("Debts"),
-            width = 12L
-            # fluidRow(box(width = 12, uiOutput("expense_boxes")))
+            width = 12L,
+            fluidRow(
+              valueBoxOutput("debt_box", width = 4),
+              valueBoxOutput("debt_rate_box", width = 4),
+              valueBoxOutput("debt_limit_box", width = 4)
+            )
           ),
           box(
             title = h1("Modify"),
@@ -198,6 +216,33 @@ app_ui <- function(request) {
               ),
               column(
                 width = 3,
+                textInput(
+                  inputId = "debt_category",
+                  label = "Debt Category"
+                )
+              ),
+              column(
+                width = 3,
+                textInput(
+                  inputId = "debt_person",
+                  label = "Debt Person"
+                )
+              ),
+              column(
+                width = 3,
+                numericInput(
+                  inputId = "debt_limit",
+                  label = "Limit",
+                  value = NA,
+                  min = 0,
+                  max = NA,
+                  step = 100
+                )
+              )
+            ),
+            fluidRow(
+              column(
+                width = 4,
                 numericInput(
                   inputId = "debt_value",
                   label = "Value",
@@ -208,7 +253,7 @@ app_ui <- function(request) {
                 )
               ),
               column(
-                width = 3,
+                width = 4,
                 numericInput(
                   inputId = "debt_interest_rate",
                   label = "Interest Rate",
@@ -219,7 +264,7 @@ app_ui <- function(request) {
                 )
               ),
               column(
-                width = 3,
+                width = 4,
                 numericInput(
                   inputId = "debt_payment",
                   label = "Monthly Payment",
@@ -477,6 +522,69 @@ app_ui <- function(request) {
             title = h1("Table"),
             width = 12,
             DT::DTOutput("dt_expenses")
+          )
+        ),
+        # person ----------
+        tabItem(
+          tabName = "persons",
+          box(
+            title = h1("Persons"),
+            width = 12L
+            # fluidRow(box(width = 12, uiOutput("expense_boxes")))
+          ),
+          box(
+            title = h1("Modify"),
+            width = 12L,
+            fluidRow(
+              column(
+                width = 6,
+                textInput(
+                  inputId = "person_name",
+                  label = "Person Name"
+                )
+              ),
+              column(
+                width = 6,
+                dateInput(
+                  inputId = "person_birth_date",
+                  label = "Birth Date",
+                  value = NA,
+                  min = NA,
+                  max = NA
+                )
+              )
+            ),
+            fluidRow(
+              column(
+                width = 4,
+                actionButton(
+                  inputId = "update_selected_person",
+                  label = "Add/Update Person",
+                  width = "100%"
+                )
+              ),
+              column(
+                width = 4,
+                actionButton(
+                  inputId = "remove_selected_person",
+                  label = "Remove Selected Person",
+                  width = "100%"
+                )
+              ),
+              column(
+                width = 4,
+                actionButton(
+                  inputId = "remove_persons",
+                  label = "Remove Persons",
+                  width = "100%"
+                )
+              )
+            )
+          ),
+          box(
+            title = h1("Table"),
+            width = 12,
+            DT::DTOutput("dt_persons")
           )
         )
       ),

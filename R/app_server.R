@@ -20,6 +20,9 @@ app_server <- function(input, output, session) {
   output$dt_debts <- DT::renderDT({
     make_DT_table(values$finances$data$debts, paging = FALSE)
   })
+  output$dt_persons <- DT::renderDT({
+    make_DT_table(values$finances$data$persons, paging = FALSE)
+  })
   # plots -------------
   output$sankey <- plotly::renderPlotly({
     values$finances$make_sankey(
@@ -169,10 +172,6 @@ app_server <- function(input, output, session) {
     appreciates <- appreciates[which(appreciates$category %in% c("Investment","Retirement")),]
     worth <- appreciates$value |> sum(na.rm = T)
     growth <- appreciates$yearly_growth |> sum(na.rm = T)
-    if (!input$time_mode_yearly) {
-      worth <- worth / 12
-      growth <- growth / 12
-    }
     perc <- (growth / worth * 100) |> round(1) |> paste0("%")
     value <- clean_num(worth) |> paste0(" (", perc, " Growth)")
     valueBox(
@@ -309,11 +308,58 @@ app_server <- function(input, output, session) {
       color = "green"
     )
   })
+  output$debt_box <- renderValueBox({
+    debts <- values$finances$data$debts
+    # incomes <- values$finances$data$incomes
+    # total_incomes <- incomes$gross
+    total <- debts$value |> sum(na.rm = TRUE)
+    limit_total <-  debts$limit |> sum(na.rm = TRUE)
+    # perc <- (value / total * 100) |> round(1) |> paste0("%")
+    value <- clean_num(total) #|> paste0(" (", perc, " Income)")
+    valueBox(
+      value = value,
+      subtitle = "Debt Total",
+      icon = icon("dollar-sign"),
+      color = "red"
+    )
+  })
+  output$debt_rate_box <- renderValueBox({
+    debts <- values$finances$data$debts
+    # incomes <- values$finances$data$incomes
+    # total_incomes <- incomes$gross
+    total <- debts$value |> sum(na.rm = TRUE)
+    limit_total <-  debts$limit |> sum(na.rm = TRUE)
+    # perc <- (value / total * 100) |> round(1) |> paste0("%")
+    value <- clean_num(limit_total) #|> paste0(" (", perc, " Income)")
+    valueBox(
+      value = value,
+      subtitle = "Debt Limit",
+      icon = icon("dollar-sign"),
+      color = "orange"
+    )
+  })
+  output$debt_limit_box <- renderValueBox({
+    debts <- values$finances$data$debts
+    debts <- debts[which(debts$value > 0), ]
+    # incomes <- values$finances$data$incomes
+    # total_incomes <- incomes$gross
+    total <- debts$value |> sum(na.rm = TRUE)
+    limit_total <-  debts$limit |> sum(na.rm = TRUE)
+    # perc <- (value / total * 100) |> round(1) |> paste0("%")
+    value <- (weighted.mean(debts$interest_rate, debts$value) * 100) |> round(1) |>  paste0("%") #|> paste0(" (", perc, " Income)")
+    valueBox(
+      value = value,
+      subtitle = "Weighted Interest Rate",
+      icon = icon("dollar-sign"),
+      color = "orange"
+    )
+  })
   # observe tables --------------
   # dt_incomes_rows_selected
   observe({
     entry <- NULL
     entry$name <- ""
+    entry$person <- ""
     entry$gross <- 86000
     entry$take_home <- 55000
     entry$pre_tax_deductions <- 0
@@ -323,6 +369,9 @@ app_server <- function(input, output, session) {
     updateTextInput(session = session,
                     inputId = "income_name",
                     value = entry$name)
+    updateTextInput(session = session,
+                    inputId = "income_person",
+                    value = entry$person)
     updateNumericInput(session = session,
                        inputId = "income_gross",
                        value = entry$gross)
@@ -416,6 +465,12 @@ app_server <- function(input, output, session) {
     updateTextInput(session = session,
                     inputId = "debt_name",
                     value = entry$name)
+    updateTextInput(session = session,
+                    inputId = "debt_category",
+                    value = entry$category)
+    updateTextInput(session = session,
+                    inputId = "debt_person",
+                    value = entry$person)
     updateNumericInput(session = session,
                        inputId = "debt_value",
                        value = entry$value)
@@ -427,6 +482,24 @@ app_server <- function(input, output, session) {
     updateNumericInput(session = session,
                        inputId = "debt_payment",
                        value = entry$payment)
+    updateNumericInput(session = session,
+                       inputId = "debt_limit",
+                       value = entry$limit)
+  })
+  # dt_persons_rows_selected
+  observe({
+    entry <- NULL
+    entry$name <- ""
+    entry$birth_date <- ""
+    if (is_something(input$dt_persons_rows_selected)) {
+      entry <- values$finances$data$persons[input$dt_persons_rows_selected, ]
+    }
+    updateTextInput(session = session,
+                    inputId = "person_name",
+                    value = entry$name)
+    updateDateInput(session = session,
+                    inputId = "person_birth_date",
+                    value = entry$birth_date)
   })
   # action_buttons  ----------
   observeEvent(input$reset, ignoreInit = TRUE, {
@@ -445,6 +518,7 @@ app_server <- function(input, output, session) {
         name = input$income_name,
         gross = input$income_gross,
         take_home = input$income_take_home,
+        person = input$income_person,
         pre_tax_deductions = input$income_pre_tax_deductions
       )
     }
@@ -468,9 +542,12 @@ app_server <- function(input, output, session) {
       values$finances <- NULL
       values$finances <- finances$add_debt(
         name = input$debt_name,
+        category = input$debt_category,
         value = input$debt_value,
         interest_rate = input$debt_interest_rate,
-        payment = input$debt_payment
+        payment = input$debt_payment,
+        person = input$debt_person,
+        limit = input$debt_limit
       )
     }
   })
@@ -548,6 +625,16 @@ app_server <- function(input, output, session) {
   observeEvent(input$finances_file, ignoreInit = TRUE, {
     req(input$finances_file)
     values$finances <- load_finances(file_path = input$finances_file$datapath)
+  })
+  observeEvent(input$update_selected_person, ignoreInit = TRUE, {
+    if (is_something(input$person_name)) {
+      finances <- values$finances
+      values$finances <- NULL
+      values$finances <- finances$add_person(
+        name = input$person_name,
+        birth_date = input$person_birth_date
+      )
+    }
   })
   # mod_list----
   if (app_dev()) {
