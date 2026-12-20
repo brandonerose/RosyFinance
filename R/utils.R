@@ -1,15 +1,29 @@
-years_to_payoff <- function(debt, rate, yearly_payment) {
-  if (is.na(debt)||is.na(rate)||is.na(yearly_payment)){
+is_na_or_zero <- function(x) {
+  if (is.na(x)) {
+    return(TRUE)
+  }
+  if (x == 0) {
+    return(TRUE)
+  }
+  FALSE
+}
+years_to_payoff <- function(debt, rate, yearly_payment, payments_monthly = TRUE) {
+  if (is_na_or_zero(debt)) {
     return(NA)
   }
-  # if (debt == 0 || is.na(rate)||is.na(yearly_payment)){
-  #   return(NA)
-  # }
-  if (yearly_payment <= rate * debt) {
+  if (is_na_or_zero(yearly_payment)) {
     return(Inf)  # never pays off
   }
-  t <- -log(1 - (rate * debt) / yearly_payment) / log(1 + rate)
-  return(t)
+  if (is_na_or_zero(rate)) {
+    return(debt / yearly_payment)
+  }
+  if (payments_monthly) {
+    monthly_payment <- yearly_payment / 12
+    t <- (-log(1 - ((rate / 12) * debt) / monthly_payment) / log(1 + (rate / 12))) / 12
+  } else{
+    t <- -log(1 - (rate * debt) / yearly_payment) / log(1 + rate)
+  }
+  t
 }
 tax_brackets <- list(
   single = list(
@@ -128,4 +142,64 @@ take_home_pay_month <- function(income,
 get_id <- function(nodes, x) {
   nodes$id[match(x, nodes$name)]
 }
-
+smart_col_row <- function(...) {
+  items <- list(...)
+  d <- length(items)
+  # Guard against 0 items or counts that don't divide evenly into 12
+  if (d == 0 || 12 %% d != 0) {
+    stop("Must supply a number of items that divides evenly into 12 (1, 2, 3, 4, 6, or 12).", call. = FALSE)
+  }
+  col_width <- 12 / d
+  cols <- lapply(items, function(item) {
+    column(width = col_width, item)
+  })
+  fluidRow(cols)
+}
+com_interest <- function(P, r, n, t) {
+  P*(1 + r / n)^(n*t)
+}
+con_interest <- function(P, r, t) {
+  P*exp(1)^(r*t)
+}
+con_interest_month_contrib <- function(P, m, r, t) {
+  (P*exp(1)^(r*t)) + m*(((exp(1)^(r*t)) - 1) / ((exp(1)^(r*12)) - 1))
+}
+con_interest_month_contrib <- function(P, m, r, t) {
+  i <- r / 12
+  n <- t * 12
+  P * (1 + i)^n + m * (((1 + i)^n - 1) / i)
+}
+debt_years_payoff <- function(P, m, r, t) {
+  i <- r / 12
+  n <- t * 12
+  max(0, P * (1 + i)^n - m * (((1 + i)^n - 1) / i)/12)
+}
+clean_finance_table <- function(t){
+  cols <- names(t)
+  rates <- c("growth", "interest_rate")
+  clean_nums <- t |>
+    lapply(function(col) {
+      keep <- class(col)
+      keep <- keep[which(keep %in% c("integer", "numeric"))]
+      keep
+    }) |> unlist() |>
+    drop_nas() |>
+    names() |>
+    setdiff(rates)
+  clean_nums
+  clean_percs <- cols |> vec1_in_vec2(rates)
+  clean_percs
+  for (x in clean_nums) {
+    t[[x]] <- t[[x]] |> clean_num()
+  }
+  for (x in clean_percs) {
+    t[[x]] <- t[[x]] |> clean_perc()
+  }
+  t
+}
+make_networth_plot <- function(finances){
+  # t <- finances$data$assets
+  # t <- finances$data$incomes
+  # t <- finances$data$debts
+  # t <- finances$data$expenses
+}

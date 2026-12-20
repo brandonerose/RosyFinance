@@ -141,7 +141,7 @@ FinancialData <- R6::R6Class(
                            due_day = 1) {
       # asserts
       assert_character(name)
-      assert_choice(type, c("monthly", "yearly", "biannual"))
+      assert_choice(type, EXPENSES_CHOICES)
       # add
       private$project$data <-
         private$project$data |>
@@ -307,8 +307,9 @@ FinancialData <- R6::R6Class(
       private$project$data <- transform_data(private$project$data)
       invisible(self)
     },
-    calc_incomes = function(yearly = TRUE) {
-      incomes <- sum(private$project$data$incomes$take_home, na.rm = TRUE)
+    calc_incomes = function(yearly = TRUE, take_home = TRUE) {
+      x <- ifelse(take_home, "take_home", "gross")
+      incomes <- sum(private$project$data$incomes[[x]], na.rm = TRUE)
       if(!yearly){
         incomes <- incomes / 12
       }
@@ -734,8 +735,8 @@ FinancialData <- R6::R6Class(
         save_this <- untransform_data(save_this)
       }
       list_to_excel(input = save_this,
-                                 dir = dir,
-                                 file = file)
+                    dir = dir,
+                    file = file)
     },
     print = function(...) {
       str(self$data)
@@ -774,7 +775,7 @@ make_expense_summary <- function(data_list) {
   expenses  |>
     dplyr::group_by(category) |>
     dplyr::summarise(yearly_amount = sum(yearly_amount, na.rm = TRUE),
-              .groups = "drop") |>
+                     .groups = "drop") |>
     dplyr::arrange(-yearly_amount)
 }
 update_entry <- function(data_list, table_name, entry_name, entry) {
@@ -817,7 +818,9 @@ transform_data_expenses <- function(expenses) {
           expenses$type[i],
           yearly = amount,
           biannual = amount * 2,
-          monthly = amount * 12
+          monthly = amount * 12,
+          daily = amount *  as.numeric(lubridate::dyears(1), "days"),
+          weekly = amount * as.numeric(lubridate::dyears(1), "weeks")
         )
       }) |> unlist() |>
       as.integer()
@@ -826,6 +829,7 @@ transform_data_expenses <- function(expenses) {
     expenses
   })
 }
+EXPENSES_CHOICES <- c("monthly", "yearly", "biannual", "daily", "weekly")
 transform_data_assets <- function(assets) {
   if (!is_something(assets)) {
     return(assets)
@@ -838,8 +842,40 @@ transform_data_assets <- function(assets) {
     assets$contribution <- as.integer(assets$contribution)
     assets$employer_contribution <- as.integer(assets$employer_contribution)
     assets$contribution_tax_type <- as.character(assets$contribution_tax_type)
+    assets$total_yearly_contribution <-  assets$contribution + assets$employer_contribution
     assets$income_link <- as.character(assets$income_link)
     assets$yearly_growth <- as.integer(assets$value * assets$growth)
+    assets$three_years_growth <- con_interest_month_contrib(
+      P = assets$value,
+      m = assets$total_yearly_contribution / 12,
+      r = assets$growth,
+      t = 3
+    ) |> as.integer()
+    assets$five_years_growth <- con_interest_month_contrib(
+      P = assets$value,
+      m = assets$total_yearly_contribution / 12,
+      r = assets$growth,
+      t = 5
+    ) |> as.integer()
+    assets$ten_years_growth <- con_interest_month_contrib(
+      P = assets$value,
+      m = assets$total_yearly_contribution / 12,
+      r = assets$growth,
+      t = 10
+    ) |> as.integer()
+    assets$twenty_years_growth <- con_interest_month_contrib(
+      P = assets$value,
+      m = assets$total_yearly_contribution / 12,
+      r = assets$growth,
+      t = 20
+    ) |> as.integer()
+    assets$thirty_years_growth <- con_interest_month_contrib(
+      P = assets$value,
+      m = assets$total_yearly_contribution / 12,
+      r = assets$growth,
+      t = 30
+    ) |> as.integer()
+    assets$total_yearly_contribution
     assets <- assets[order(assets$value, decreasing = TRUE), ]
     assets
   })

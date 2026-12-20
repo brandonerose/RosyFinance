@@ -171,6 +171,10 @@ clean_num <- function(num) {
   formatC(num, format = "d", big.mark = ",")
 }
 #' @noRd
+clean_perc <- function(perc) {
+  paste0(round((perc * 100), 1), "%")
+}
+#' @noRd
 #' @noRd
 clean_env_names <- function(env_names,
                             silent = FALSE,

@@ -101,87 +101,67 @@ app_ui <- function(request) {
           tabName = "incomes",
           box(
             title = h1("Incomes"),
-            width = 12L
+            width = 12L,
+            fluidRow(
+              valueBoxOutput("gross_pay_box", width = 6),
+              valueBoxOutput("take_home_box", width = 6)
+            ),
             # fluidRow(box(width = 12, uiOutput("expense_boxes")))
           ),
           box(
             title = h1("Modify"),
             width = 12L,
-            fluidRow(
-              column(
-                width = 4,
-                textInput(
-                  inputId = "income_name",
-                  label = "Income Name"
-                )
+            smart_col_row(
+              textInput(
+                inputId = "income_name",
+                label = "Income Name"
               ),
-              column(
-                width = 4,
-                numericInput(
-                  inputId = "income_gross",
-                  label = "Gross",
-                  value = 86000,
-                  min = 0,
-                  max = NA,
-                  step = 1000
-                )
+              numericInput(
+                inputId = "income_gross",
+                label = "Gross",
+                value = 86000,
+                min = 0,
+                max = NA,
+                step = 1000
               ),
-              column(
-                width = 4,
-                numericInput(
-                  inputId = "income_take_home",
-                  label = "Take Home",
-                  value = 55000,
-                  min = 0,
-                  max = NA,
-                  step = 1000
-                )
+              numericInput(
+                inputId = "income_take_home",
+                label = "Take Home",
+                value = 55000,
+                min = 0,
+                max = NA,
+                step = 1000
               )
             ),
-            fluidRow(
-              column(
-                width = 6,
-                textInput(
-                  inputId = "income_person",
-                  label = "Income Person"
-                )
+            smart_col_row(
+              textInput(
+                inputId = "income_person",
+                label = "Income Person"
               ),
-              column(
-                width = 6,
-                numericInput(
-                  inputId = "income_pre_tax_deductions",
-                  label = "Pre-tax Deductions",
-                  value = 5000,
-                  min = 0,
-                  max = NA,
-                  step = 100
-                )
+              numericInput(
+                inputId = "income_pre_tax_deductions",
+                label = "Pre-tax Deductions",
+                value = 5000,
+                min = 0,
+                max = NA,
+                step = 100
               )
             ),
-            fluidRow(
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "update_selected_income",
-                  label = "Add/Update Income",
-                  width = "100%"
-                )
+            smart_col_row(
+              actionButton(
+                inputId = "update_selected_income",
+                label = "Add/Update Income",
+                width = "100%"
               ),
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "remove_selected_income",
-                  label = "Remove Selected Income",
-                  width = "100%"
-                )
+              actionButton(
+                inputId = "remove_selected_income",
+                label = "Remove Selected Income",
+                width = "100%"
               ),
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "remove_incomes",
-                  label = "Remove Incomes",
-                  width = "100%"
-                )
+              actionButton(
+                inputId = "remove_incomes",
+                label = "Remove Incomes",
+                width = "100%"
               )
             )
           ),
@@ -206,99 +186,69 @@ app_ui <- function(request) {
           box(
             title = h1("Modify"),
             width = 12L,
-            fluidRow(
-              column(
-                width = 3,
-                textInput(
-                  inputId = "debt_name",
-                  label = "Debt Name"
-                )
+            smart_col_row(
+              textInput(
+                inputId = "debt_name",
+                label = "Debt Name"
               ),
-              column(
-                width = 3,
-                textInput(
-                  inputId = "debt_category",
-                  label = "Debt Category"
-                )
+              textInput(
+                inputId = "debt_category",
+                label = "Debt Category"
               ),
-              column(
-                width = 3,
-                textInput(
-                  inputId = "debt_person",
-                  label = "Debt Person"
-                )
+              textInput(
+                inputId = "debt_person",
+                label = "Debt Person"
               ),
-              column(
-                width = 3,
-                numericInput(
-                  inputId = "debt_limit",
-                  label = "Limit",
-                  value = NA,
-                  min = 0,
-                  max = NA,
-                  step = 100
-                )
+              numericInput(
+                inputId = "debt_limit",
+                label = "Limit",
+                value = NA,
+                min = 0,
+                max = NA,
+                step = 100
               )
             ),
-            fluidRow(
-              column(
-                width = 4,
-                numericInput(
-                  inputId = "debt_value",
-                  label = "Value",
-                  value = 100000,
-                  min = 0,
-                  max = NA,
-                  step = 1000
-                )
+            smart_col_row(
+              numericInput(
+                inputId = "debt_value",
+                label = "Value",
+                value = 100000,
+                min = 0,
+                max = NA,
+                step = 1000
               ),
-              column(
-                width = 4,
-                numericInput(
-                  inputId = "debt_interest_rate",
-                  label = "Interest Rate",
-                  value = 0.056,
-                  min = 0,
-                  # max = 1,
-                  step = 0.001
-                )
+              numericInput(
+                inputId = "debt_interest_rate",
+                label = "Interest Rate",
+                value = 0.056,
+                min = 0,
+                # max = 1,
+                step = 0.001
               ),
-              column(
-                width = 4,
-                numericInput(
-                  inputId = "debt_payment",
-                  label = "Monthly Payment",
-                  value = 300,
-                  min = 0,
-                  max = NA,
-                  step = 10
-                )
+              numericInput(
+                inputId = "debt_payment",
+                label = "Monthly Payment",
+                value = 300,
+                min = 0,
+                max = NA,
+                step = 10
               )
             ),
-            fluidRow(
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "update_selected_debt",
-                  label = "Add/Update Debt",
-                  width = "100%"
-                )
+            smart_col_row(
+              actionButton(
+                inputId = "update_selected_debt",
+                label = "Add/Update Debt",
+                width = "100%"
               ),
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "remove_selected_debt",
-                  label = "Remove Selected Debt",
-                  width = "100%"
-                )
+              actionButton(
+                inputId = "remove_selected_debt",
+                label = "Remove Selected Debt",
+                width = "100%"
               ),
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "remove_debts",
-                  label = "Remove Debts",
-                  width = "100%"
-                )
+              actionButton(
+                inputId = "remove_debts",
+                label = "Remove Debts",
+                width = "100%"
               )
             )
           ),
@@ -325,116 +275,95 @@ app_ui <- function(request) {
               valueBoxOutput("post_tax_box", width = 3),
               valueBoxOutput("wheels_box", width = 3),
               valueBoxOutput("cash_box", width = 3)
+            ),
+            fluidRow(
+              valueBoxOutput("five_year_growth_box", width = 3),
+              valueBoxOutput("ten_year_growth_box", width = 3),
+              valueBoxOutput("twenty_year_growth_box", width = 3),
+              valueBoxOutput("thirty_year_growth_box", width = 3)
             )
             # fluidRow(box(width = 12, uiOutput("expense_boxes")))
           ),
           box(
             title = h1("Modify"),
             width = 12L,
-            fluidRow(
-              column(
-                width = 3,
-                textInput(
-                  inputId = "asset_name",
-                  label = "Asset Name"
-                )
+            smart_col_row(
+              textInput(
+                inputId = "asset_name",
+                label = "Asset Name"
               ),
-              column(
-                width = 3,
-                selectizeInput(
-                  inputId = "asset_category",
-                  label = "Asset Category",
-                  choices = c("Retirement", "Cash", "Vehicle", "Property", "Other"),
-                  selected = "Retirement"
-                )
+              selectizeInput(
+                inputId = "asset_category",
+                label = "Asset Category",
+                choices = c("Retirement", "Cash", "Vehicle", "Property", "Other"),
+                selected = "Retirement"
               ),
-              column(
-                width = 3,
-                numericInput(
-                  inputId = "asset_value",
-                  label = "Asset Value",
-                  value = 1000,
-                  min = 0,
-                  max = NA,
-                  step = 100
-                )
-              ),
-              column(
-                width = 3,
-                numericInput(
-                  inputId = "asset_growth",
-                  label = "Asset Growth",
-                  value = 0.1,
-                  # min = 0,
-                  # max = 1,
-                  step = 0.01
-                )
+              numericInput(
+                inputId = "asset_value",
+                label = "Asset Value",
+                value = 1000,
+                min = 0,
+                max = NA,
+                step = 100
               )
             ),
-            fluidRow(
-              column(
-                width = 3,
-                numericInput(
-                  inputId = "asset_contribution",
-                  label = "Asset Contribution",
-                  value = 0,
-                  min = 0,
-                  max = NA,
-                  step = 100
-                )
+            smart_col_row(
+              textInput(
+                inputId = "asset_person",
+                label = "Person"
               ),
-              column(
-                width = 3,
-                numericInput(
-                  inputId = "asset_employer_contribution",
-                  label = "Asset Employer Contribution",
-                  value = 0,
-                  min = 0,
-                  max = NA,
-                  step = 100
-                )
+              numericInput(
+                inputId = "asset_growth",
+                label = "Asset Growth",
+                value = 0.1,
+                # min = 0,
+                # max = 1,
+                step = 0.01
               ),
-              column(
-                width = 3,
-                selectizeInput(
-                  inputId = "asset_contribution_tax_type",
-                  label = "Asset Contribution Tax Type",
-                  choices = c("Pre", "Post"),
-                  selected = "Post"
-                )
-              ),
-              column(
-                width = 3,
-                textInput(
-                  inputId = "asset_income_link",
-                  label = "Income Link"
-                )
+              numericInput(
+                inputId = "asset_contribution",
+                label = "Asset Contribution",
+                value = 0,
+                min = 0,
+                max = NA,
+                step = 100
               )
             ),
-            fluidRow(
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "update_selected_asset",
-                  label = "Add/Update Asset",
-                  width = "100%"
-                )
+            smart_col_row(
+              numericInput(
+                inputId = "asset_employer_contribution",
+                label = "Asset Employer Contribution",
+                value = 0,
+                min = 0,
+                max = NA,
+                step = 100
               ),
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "remove_selected_asset",
-                  label = "Remove Selected Asset",
-                  width = "100%"
-                )
+              selectizeInput(
+                inputId = "asset_contribution_tax_type",
+                label = "Asset Contribution Tax Type",
+                choices = c("Pre", "Post"),
+                selected = "Post"
               ),
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "remove_assets",
-                  label = "Remove Assets",
-                  width = "100%"
-                )
+              textInput(
+                inputId = "asset_income_link",
+                label = "Income Link"
+              )
+            ),
+            smart_col_row(
+              actionButton(
+                inputId = "update_selected_asset",
+                label = "Add/Update Asset",
+                width = "100%"
+              ),
+              actionButton(
+                inputId = "remove_selected_asset",
+                label = "Remove Selected Asset",
+                width = "100%"
+              ),
+              actionButton(
+                inputId = "remove_assets",
+                label = "Remove Assets",
+                width = "100%"
               )
             )
           ),
@@ -455,66 +384,45 @@ app_ui <- function(request) {
           box(
             title = h1("Modify"),
             width = 12L,
-            fluidRow(
-              column(
-                width = 3,
-                textInput(
-                  inputId = "expense_name",
-                  label = "Expense Name"
-                )
+            smart_col_row(
+              textInput(
+                inputId = "expense_name",
+                label = "Expense Name"
               ),
-              column(
-                width = 3,
-                textInput(
-                  inputId = "expense_category",
-                  label = "Category"
-                )
+              textInput(
+                inputId = "expense_category",
+                label = "Category"
               ),
-              column(
-                width = 3,
-                numericInput(
-                  inputId = "expense_amount",
-                  label = "Amount",
-                  value = 150,
-                  min = 0,
-                  max = NA,
-                  step = 5
-                )
+              numericInput(
+                inputId = "expense_amount",
+                label = "Amount",
+                value = 150,
+                min = 0,
+                max = NA,
+                step = 5
               ),
-              column(
-                width = 3,
-                selectizeInput(
-                  inputId = "expense_type",
-                  label = "Type",
-                  choices = c("monthly", "yearly", "biannual"),
-                  selected = "monthly"
-                )
+              selectizeInput(
+                inputId = "expense_type",
+                label = "Type",
+                choices = EXPENSES_CHOICES,
+                selected = "monthly"
               )
             ),
-            fluidRow(
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "update_selected_expense",
-                  label = "Add/Update Expense",
-                  width = "100%"
-                )
+            smart_col_row(
+              actionButton(
+                inputId = "update_selected_expense",
+                label = "Add/Update Expense",
+                width = "100%"
               ),
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "remove_selected_expense",
-                  label = "Remove Selected Expense",
-                  width = "100%"
-                )
+              actionButton(
+                inputId = "remove_selected_expense",
+                label = "Remove Selected Expense",
+                width = "100%"
               ),
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "remove_expenses",
-                  label = "Remove Expenses",
-                  width = "100%"
-                )
+              actionButton(
+                inputId = "remove_expenses",
+                label = "Remove Expenses",
+                width = "100%"
               )
             )
           ),
@@ -535,49 +443,34 @@ app_ui <- function(request) {
           box(
             title = h1("Modify"),
             width = 12L,
-            fluidRow(
-              column(
-                width = 6,
-                textInput(
-                  inputId = "person_name",
-                  label = "Person Name"
-                )
+            smart_col_row(
+              textInput(
+                inputId = "person_name",
+                label = "Person Name"
               ),
-              column(
-                width = 6,
-                dateInput(
-                  inputId = "person_birth_date",
-                  label = "Birth Date",
-                  value = NA,
-                  min = NA,
-                  max = NA
-                )
+              dateInput(
+                inputId = "person_birth_date",
+                label = "Birth Date",
+                value = NA,
+                min = NA,
+                max = NA
               )
             ),
-            fluidRow(
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "update_selected_person",
-                  label = "Add/Update Person",
-                  width = "100%"
-                )
+            smart_col_row(
+              actionButton(
+                inputId = "update_selected_person",
+                label = "Add/Update Person",
+                width = "100%"
               ),
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "remove_selected_person",
-                  label = "Remove Selected Person",
-                  width = "100%"
-                )
+              actionButton(
+                inputId = "remove_selected_person",
+                label = "Remove Selected Person",
+                width = "100%"
               ),
-              column(
-                width = 4,
-                actionButton(
-                  inputId = "remove_persons",
-                  label = "Remove Persons",
-                  width = "100%"
-                )
+              actionButton(
+                inputId = "remove_persons",
+                label = "Remove Persons",
+                width = "100%"
               )
             )
           ),

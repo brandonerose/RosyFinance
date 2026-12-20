@@ -9,19 +9,29 @@ app_server <- function(input, output, session) {
   values$finances <- finances
   # tables -------------
   output$dt_incomes <- DT::renderDT({
-    make_DT_table(values$finances$data$incomes, paging = FALSE)
+    values$finances$data$incomes |>
+      clean_finance_table() |>
+      make_DT_table(paging = FALSE)
   })
   output$dt_expenses <- DT::renderDT({
-    make_DT_table(values$finances$data$expenses, paging = FALSE)
+    values$finances$data$expenses |>
+      clean_finance_table() |>
+      make_DT_table(paging = FALSE)
   })
   output$dt_assets <- DT::renderDT({
-    make_DT_table(values$finances$data$assets, paging = FALSE)
+    values$finances$data$assets |>
+      clean_finance_table() |>
+      make_DT_table(paging = FALSE)
   })
   output$dt_debts <- DT::renderDT({
-    make_DT_table(values$finances$data$debts, paging = FALSE)
+    values$finances$data$debts |>
+      clean_finance_table() |>
+      make_DT_table(paging = FALSE)
   })
   output$dt_persons <- DT::renderDT({
-    make_DT_table(values$finances$data$persons, paging = FALSE)
+    values$finances$data$persons |>
+      # clean_finance_table() |>
+      make_DT_table(paging = FALSE)
   })
   # plots -------------
   output$sankey <- plotly::renderPlotly({
@@ -39,6 +49,7 @@ app_server <- function(input, output, session) {
     )
   })
   # value boxes --------
+  ## home ---------
   output$incomes_box <- renderValueBox({
     valueBox(
       value = values$finances$calc_incomes(yearly = input$time_mode_yearly) |>
@@ -167,6 +178,27 @@ app_server <- function(input, output, session) {
       color = "red"
     )
   })
+  ## incomes ----------
+  output$gross_pay_box <- renderValueBox({
+    x <- values$finances$calc_incomes(yearly = input$time_mode_yearly,
+                                      take_home = FALSE)
+    valueBox(
+      value =  clean_num(x),
+      subtitle = "Total Gross Pay",
+      icon = icon("dollar-sign"),
+      color = "green"
+    )
+  })
+  output$take_home_box <- renderValueBox({
+    valueBox(
+      value = values$finances$calc_incomes(yearly = input$time_mode_yearly) |>
+        clean_num(),
+      subtitle = "Total Take Home Pay",
+      icon = icon("dollar-sign"),
+      color = "green"
+    )
+  })
+  ## assets ----------
   output$invested_box <- renderValueBox({
     appreciates <- values$finances$data$assets[which(values$finances$data$assets$growth > 0), ]
     appreciates <- appreciates[which(appreciates$category %in% c("Investment","Retirement")),]
@@ -177,7 +209,7 @@ app_server <- function(input, output, session) {
     valueBox(
       value = value,
       subtitle = "Invested",
-      icon = icon("dollar-sign"),
+      icon = icon("gem"),
       color = "green"
     )
   })
@@ -308,6 +340,51 @@ app_server <- function(input, output, session) {
       color = "green"
     )
   })
+  output$five_year_growth_box <- renderValueBox({
+    appreciates <- values$finances$data$assets[which(values$finances$data$assets$growth > 0), ]
+    appreciates <- appreciates[which(appreciates$category %in% c("Investment","Retirement")),]
+    value <- appreciates$five_years_growth |> sum(na.rm = TRUE)
+    valueBox(
+      value = clean_num(value),
+      subtitle = "Investments in 5 years",
+      icon = icon("gem"),
+      color = "green"
+    )
+  })
+  output$ten_year_growth_box <- renderValueBox({
+    appreciates <- values$finances$data$assets[which(values$finances$data$assets$growth > 0), ]
+    appreciates <- appreciates[which(appreciates$category %in% c("Investment","Retirement")),]
+    value <- appreciates$ten_years_growth |> sum(na.rm = TRUE)
+    valueBox(
+      value = clean_num(value),
+      subtitle = "Investments in 10 years",
+      icon = icon("gem"),
+      color = "green"
+    )
+  })
+  output$twenty_year_growth_box <- renderValueBox({
+    appreciates <- values$finances$data$assets[which(values$finances$data$assets$growth > 0), ]
+    appreciates <- appreciates[which(appreciates$category %in% c("Investment","Retirement")),]
+    value <- appreciates$twenty_years_growth |> sum(na.rm = TRUE)
+    valueBox(
+      value = clean_num(value),
+      subtitle = "Investments in 20 years",
+      icon = icon("gem"),
+      color = "green"
+    )
+  })
+  output$thirty_year_growth_box <- renderValueBox({
+    appreciates <- values$finances$data$assets[which(values$finances$data$assets$growth > 0), ]
+    appreciates <- appreciates[which(appreciates$category %in% c("Investment","Retirement")),]
+    value <- appreciates$thirty_years_growth |> sum(na.rm = TRUE)
+    valueBox(
+      value = clean_num(value),
+      subtitle = "Investments in 30 years",
+      icon = icon("gem"),
+      color = "green"
+    )
+  })
+  ## debts ----------
   output$debt_box <- renderValueBox({
     debts <- values$finances$data$debts
     # incomes <- values$finances$data$incomes
@@ -412,6 +489,7 @@ app_server <- function(input, output, session) {
     entry <- NULL
     entry$name <- ""
     entry$value <- 1000
+    entry$person <- ""
     entry$growth <- 0.1
     entry$contribution <- 0
     entry$employer_contribution <- 0
@@ -430,6 +508,9 @@ app_server <- function(input, output, session) {
     updateNumericInput(session = session,
                        inputId = "asset_value",
                        value = entry$value)
+    updateTextInput(session = session,
+                    inputId = "asset_person",
+                    value = entry$person)
     updateNumericInput(session = session,
                        inputId = "asset_growth",
                        value = entry$growth)
@@ -572,6 +653,7 @@ app_server <- function(input, output, session) {
         name = input$asset_name,
         category = input$asset_category,
         value = input$asset_value,
+        person = input$asset_person,
         growth = input$asset_growth,
         contribution = input$asset_contribution,
         employer_contribution = input$asset_employer_contribution,
